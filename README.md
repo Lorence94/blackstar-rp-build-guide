@@ -63,8 +63,8 @@ Before you start:
 
 We used a Debian VPS with:
 - 8GB RAM
-- Public IP `72.62.5.8`
-- User `trader`
+- Public IP `YOUR_VPS_IP`
+- User `youruser`
 - Remote desktop access
 
 ### Update System First
@@ -154,7 +154,7 @@ We initially used a complex password with special characters (`!`, `@`, `#`, etc
 
 **Fix:** Use alphanumeric passwords only for database connection strings. Save the complex password elsewhere if you need it.
 
-We ended up using `BlackStar2026Secure` — strong but no special characters.
+We ended up using `YourSecurePassword` — strong but no special characters.
 
 ---
 
@@ -181,7 +181,7 @@ You should see `run.sh`, `FXServer`, `alpine/`, and other files.
 
 ### ⚠️ Problem We Hit: Tried To Wget A Windows Path
 
-I initially tried `wget C:\Users\loren\Downloads\fx.tar.xz` — that doesn't work. `wget` only downloads from `https://` URLs, NOT from local filesystem paths.
+I initially tried `wget C:\Users\YourUsername\Downloads\fx.tar.xz` — that doesn't work. `wget` only downloads from `https://` URLs, NOT from local filesystem paths.
 
 **Fix:** Either:
 - Download the file directly on Debian (use the actual web URL), OR
@@ -276,7 +276,7 @@ tail -f ~/txadmin.log
 
 ## 2.1 server.cfg — The Main Config
 
-Located at `/home/trader/server/txData/QBCore_EBDB6F.base/server.cfg` (the random suffix differs for everyone).
+Located at `/home/youruser/server/txData/QBCore_XXXXXX.base/server.cfg` (the random suffix differs for everyone).
 
 ### Key Branding Lines
 
@@ -304,10 +304,10 @@ Server refused to start with cryptic errors.
 **Fix:** Rewrote it cleanly using a heredoc:
 
 ```bash
-cp /home/trader/server/txData/QBCore_EBDB6F.base/server.cfg \
-   /home/trader/server/txData/QBCore_EBDB6F.base/server.cfg.backup-$(date +%H%M)
+cp /home/youruser/server/txData/QBCore_XXXXXX.base/server.cfg \
+   /home/youruser/server/txData/QBCore_XXXXXX.base/server.cfg.backup-$(date +%H%M)
 
-cat > /home/trader/server/txData/QBCore_EBDB6F.base/server.cfg << 'EOF'
+cat > /home/youruser/server/txData/QBCore_XXXXXX.base/server.cfg << 'EOF'
 # (clean config goes here)
 EOF
 ```
@@ -464,7 +464,7 @@ Windows hides extensions by default. After "Save as MP3" we ended up with `juice
 **Fix:** Show extensions in Windows Explorer (View → File name extensions), then rename properly.
 
 ```powershell
-Rename-Item "C:\Users\loren\Downloads\juicedaddy-condition.mp3.mp3" "juicedaddy-condition.mp3"
+Rename-Item "C:\Users\YourUsername\Downloads\juicedaddy-condition.mp3.mp3" "juicedaddy-condition.mp3"
 ```
 
 ---
@@ -473,19 +473,19 @@ Rename-Item "C:\Users\loren\Downloads\juicedaddy-condition.mp3.mp3" "juicedaddy-
 
 ```bash
 # Create custom resource folder
-mkdir -p /home/trader/server/txData/QBCore_EBDB6F.base/resources/[bs]
+mkdir -p /home/youruser/server/txData/QBCore_XXXXXX.base/resources/[bs]
 
 # Upload tarball via scp (from Windows)
-scp C:\Users\loren\Downloads\bs-loading.tar.gz trader@72.62.5.8:/tmp/
-scp C:\Users\loren\Downloads\juicedaddy-condition.mp3 trader@72.62.5.8:/tmp/
+scp C:\Users\YourUsername\Downloads\bs-loading.tar.gz youruser@YOUR_VPS_IP:/tmp/
+scp C:\Users\YourUsername\Downloads\juicedaddy-condition.mp3 youruser@YOUR_VPS_IP:/tmp/
 
 # Extract on Debian
-cd /home/trader/server/txData/QBCore_EBDB6F.base/resources/[bs]
+cd /home/youruser/server/txData/QBCore_XXXXXX.base/resources/[bs]
 tar -xzf /tmp/bs-loading.tar.gz
 mv /tmp/juicedaddy-condition.mp3 bs-loading/html/assets/audio/
 
 # Update server.cfg
-nano /home/trader/server/txData/QBCore_EBDB6F.base/server.cfg
+nano /home/youruser/server/txData/QBCore_XXXXXX.base/server.cfg
 # Add: ensure [bs]
 # Add: stop qb-loading
 
@@ -544,7 +544,7 @@ Move `or 'unknown'` BEFORE `:gsub`:
 
 ```bash
 sed -i "s|(QBCore.Functions.GetIdentifier(src, 'discord'):gsub('discord:', '') or 'unknown')|((QBCore.Functions.GetIdentifier(src, 'discord') or 'unknown'):gsub('discord:', ''))|" \
-  /home/trader/server/txData/QBCore_EBDB6F.base/resources/\[qb\]/qb-multicharacter/server/main.lua
+  /home/youruser/server/txData/QBCore_XXXXXX.base/resources/\[qb\]/qb-multicharacter/server/main.lua
 ```
 
 Then in txAdmin live console:
@@ -572,24 +572,24 @@ Three patches:
 ```bash
 # Locale strings
 sed -i "s|'\\\$%s cash given'|'£%s cash given'|" \
-  /home/trader/server/txData/QBCore_EBDB6F.base/resources/\[qb\]/qb-banking/locales/en.lua
+  /home/youruser/server/txData/QBCore_XXXXXX.base/resources/\[qb\]/qb-banking/locales/en.lua
 sed -i "s|'\\\$%s cash received'|'£%s cash received'|" \
-  /home/trader/server/txData/QBCore_EBDB6F.base/resources/\[qb\]/qb-banking/locales/en.lua
+  /home/youruser/server/txData/QBCore_XXXXXX.base/resources/\[qb\]/qb-banking/locales/en.lua
 
 # Server log message
 sed -i "s|deposit of \*\*\\\$%s\*\*|deposit of \*\*£%s\*\*|" \
-  /home/trader/server/txData/QBCore_EBDB6F.base/resources/\[qb\]/qb-banking/server.lua
+  /home/youruser/server/txData/QBCore_XXXXXX.base/resources/\[qb\]/qb-banking/server.lua
 
 # HTML balance display (changes >$ to >£, leaves ${} template literals alone)
 sed -i 's|>\$|>£|g' \
-  /home/trader/server/txData/QBCore_EBDB6F.base/resources/\[qb\]/qb-banking/html/index.html
+  /home/youruser/server/txData/QBCore_XXXXXX.base/resources/\[qb\]/qb-banking/html/index.html
 ```
 
 ### Fix qb-multicharacter (character select screen)
 
 ```bash
 sed -i 's|<span class="stat-value">\$|<span class="stat-value">£|g' \
-  /home/trader/server/txData/QBCore_EBDB6F.base/resources/\[qb\]/qb-multicharacter/html/index.html
+  /home/youruser/server/txData/QBCore_XXXXXX.base/resources/\[qb\]/qb-multicharacter/html/index.html
 ```
 
 ### Restart Resources + Clear Client Cache
@@ -625,7 +625,7 @@ After deployment, you'll want admin access to test things.
 Connect to the server. In txAdmin → **Players** tab → click your character → copy the `license:` identifier. Should look like:
 
 ```
-license:85b3a388299edd1c857a54d5b3906ab5994a8c99
+license:YOUR_LICENSE_HASH_40_CHARS
 ```
 
 40 characters of hex (SHA1 hash).
@@ -641,7 +641,7 @@ add_principal identifier.license:YOUR_HASH_HERE group.admin
 
 ```bash
 awk '/add_principal identifier.license:/ {split($2, a, ":"); print "Length:", length(a[2])}' \
-  /home/trader/server/txData/QBCore_EBDB6F.base/server.cfg
+  /home/youruser/server/txData/QBCore_XXXXXX.base/server.cfg
 ```
 
 Should print `Length: 40` for each line.
@@ -1040,7 +1040,7 @@ Things you'd typically do AFTER initial setup:
 | Music | JuiceDaddy — Condition (3.6MB MP3) |
 | Discord | Black Star RP server |
 | Bots | txAdmin (Discord), Ticket Tool |
-| Server URL | `bright-lorence-4gb4d9q.users.cfx.re` |
+| Server URL | `your-server-id.users.cfx.re` |
 
 ---
 
